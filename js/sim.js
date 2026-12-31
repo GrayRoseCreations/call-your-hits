@@ -34,7 +34,7 @@ const EVT = {
   h(v, k, how, x, z) { const a = byId(v), b = byId(k); if (!a) return; if (!S.auth) { a.st = 'out'; a.tOut = OUT_TIME; } a.hitA = rnd() * 6; S.feed.unshift({ a: b, b: a, how, t: 6 }); S.feed.length = Math.min(S.feed.length, 5); S.fx.push({ k: 'hit', x: a.x, z: a.z, t: 0, who: a }); hear('hit', a.x, a.z); if (a === me) UI.out(b, how); else if (b === me) UI.tag(a, how); },
   r(id) { const p = byId(id); if (p) { S.fx.push({ k: 'spawn', x: p.x, z: p.z, t: 0 }); } },
   g(id, k, own, x, z, vx, vz, vy, y) { if (S.th.some((t) => t.id === id)) return; S.th.push({ id, k, own, x: x / 20, z: z / 20, y: y / 100, vx: vx / 10, vz: vz / 10, vy: vy / 10, t: 0, rest: 0, spin: rnd() * 6 }); hear(k.startsWith('shell') ? 'launch' : 'throw', x / 20, z / 20); },
-  x(id, x, z, k, own, sd) { S.th = S.th.filter((t) => t.id !== id || k === 'spin'); x /= 20; z /= 20; if (k === 'smoke' || k === 'shellS') { S.smoke.push({ x, z, t: 0, T: k === 'smoke' ? 14 : 11 }); hear('hiss', x, z); return; } if (k === 'bang') { S.fx.push({ k: 'boom', x, z, t: 0, big: 1 }); hear('bang', x, z); if (me && inPlay(me)) { const d = Math.hypot(me.x - x, me.z - z); if (d < 15 && S.W.sees(me.x, me.z, x, z)) S.flash = Math.max(S.flash, clamp(1.35 - d / 15, .2, 1) * (Math.abs(turn(me.a, Math.atan2(z - me.z, x - me.x))) < 1.4 ? 1 : .45)); } return; }
+  x(id, x, z, k, own, sd) { S.th = S.th.filter((t) => t.id !== id || k === 'spin'); x /= 20; z /= 20; if (k === 'smoke' || k === 'shellS') { S.smoke.push({ x, z, t: 0, T: k === 'smoke' ? 14 : 11 }); hear('hiss', x, z); return; } if (k === 'bang') { if (S.auth) for (const o of S.pl) if (o.bot && inPlay(o)) { const d = Math.hypot(o.x - x, o.z - z); if (d < 15 && S.W.sees(o.x, o.z, x, z) && Math.abs(turn(o.a, Math.atan2(z - o.z, x - o.x))) < 1.6) { o.daze = Math.max(o.daze, 2.5); o.bot.tgt = o.bot.last = null; } } S.fx.push({ k: 'boom', x, z, t: 0, big: 1 }); hear('bang', x, z); if (me && inPlay(me)) { const d = Math.hypot(me.x - x, me.z - z); if (d < 15 && S.W.sees(me.x, me.z, x, z)) S.flash = Math.max(S.flash, clamp(1.35 - d / 15, .2, 1) * (Math.abs(turn(me.a, Math.atan2(z - me.z, x - me.x))) < 1.4 ? 1 : .45)); } return; }
     if (k === 'spin') { S.th = S.th.filter((t) => t.id !== id); return; } S.fx.push({ k: 'boom', x, z, t: 0 }); hear('pop', x, z); ring(x, z, own, k === 'shell' ? 46 : k === 'mine' ? 34 : 40, k === 'shell' ? 7.5 : 6.5, sd, k); },
   q(id, k) { const p = byId(id); if (p === me) UI.toast(k); },
 };
@@ -46,7 +46,7 @@ function noise(p, r) { S.sounds.push({ x: p.x, z: p.z, r, by: p, t: .3 }); }
 function addBB(o) { S.bbs.push({ d: 0, y: 1.3, lowD: -9, bent: 0, dead: 0, ...o, dx: Math.cos(o.a), dz: Math.sin(o.a) }); if (S.bbs.length > 420) S.bbs.shift(); }
 function fireFx(p, x, z, a, v, r, n, sd, fl) {
   if (!p) return; const g = gunOf(p), s = g.s, R = seeded(sd); const bb = s.bb; for (let i = 0; i < n; i++) { const o = n > 1 ? (R() + R() - 1) * s.acc * .021 : 0; addBB({ x, z, a: a + o, v: v * (n > 1 ? .92 + R() * .16 : 1), rg: r, own: p.id, cr: fl & 1, col: bb.col, glow: s.glow, k: 0, bias: (R() - .5) * .9, med: s.med, sd: R() }); }
-  p.kick = 1; p.fl = .05; p.shots++; const q = s.noise * s.quiet; if (q >= .95 || me && Math.hypot(p.x - me.x, p.z - me.z) < 14) p.ping = 1.3; hear(GUN[g.b.g].pw === 'aeg' ? 'aeg' : GUN[g.b.g].pw === 'gas' ? 'gas' : GUN[g.b.g].cls === 'shotgun' ? 'pump' : 'bolt', p.x, p.z, clamp(.35 + q * .6, .2, 1.2)); if (S.auth) noise(p, 26 * q);
+  p.kick = 1; p.fl = .05; p.shots++; const q = s.noise * s.quiet; if (q >= .95 || me && Math.hypot(p.x - me.x, p.z - me.z) < 14) p.ping = 1.3; hear(GUN[g.b.g].pw === 'aeg' ? 'aeg' : GUN[g.b.g].pw === 'gas' ? 'gas' : GUN[g.b.g].cls === 'shotgun' ? 'pump' : 'bolt', p.x, p.z, clamp(.35 + q * .6, .2, 1.2)); if (S.auth) noise(p, 26 * q); if (s.scare && S.auth) for (const o of S.pl) if (o.bot && foe(p, o) && inPlay(o) && Math.hypot(o.x - p.x, o.z - p.z) < 14) { o.bot.rest = Math.max(o.bot.rest, .16); o.bot.err += gauss() * 1.6; }
 }
 function ring(x, z, own, n, r, sd, k) { const R = seeded(sd); for (let i = 0; i < n; i++) addBB({ x, z, a: (i + R()) / n * TAU, v: 17 + R() * 9, rg: r * (.7 + R() * .5), own, cr: 1, up: 1, col: '#ffffff', k: k === 'mine' ? 2 : k === 'shell' ? 3 : 1, bias: 0, sd: R() }); }
 function stepBBs(dt) {
@@ -69,7 +69,7 @@ function hitPlayer(v, k, how) { if (!inPlay(v) || S.over || S.wait > 0) return; 
 // ---- what a person does each moment, from their controls
 function act(p, dt) {
   const i = p.inp, g = gunOf(p), s = g.s; p.inv -= dt; p.ping -= dt; p.fl -= dt; p.daze -= dt; p.kick = Math.max(0, (p.kick || 0) - dt * 9); p.heat = Math.max(0, p.heat - dt * 1.9);
-  for (const q of p.g) { q.cd -= dt; if (q.gl > 0) q.gl -= dt; } if (p.sw > 0) p.sw -= dt; if (!inPlay(p)) { p.vx = p.vz = 0; return; }
+  for (const q of p.g) { q.cd -= dt; if (q.gl > 0) q.gl -= dt; if (q.warm > 0) q.warm -= dt; } if (p.sw > 0) p.sw -= dt; if (!inPlay(p)) { p.vx = p.vz = 0; return; }
   const m = Math.hypot(i.mx, i.mz), k = m > 1 ? 1 / m : 1, run = i.spr && m > .3 && !i.ads && !i.cr && !(p.sprBlock > 0); p.run = run; if (p.sprBlock > 0) p.sprBlock -= dt; if (i.fire && i.spr) p.sprBlock = .4;
   const sp = 4.2 * s.move * (p.bot ? p.bot.k.move : 1) * (i.cr ? .48 : run ? 1.5 : 1) * (i.ads ? .58 : 1) * (S.W.bushAt(p.x, p.z) ? .7 : 1), e = Math.min(1, dt * 11); p.vx += (i.mx * k * sp - p.vx) * e; p.vz += (i.mz * k * sp - p.vz) * e; p.x += p.vx * dt; p.z += p.vz * dt; S.W.push(p);
   const v = p.sp = Math.hypot(p.vx, p.vz); p.walk += v * dt * 2.3; if (S.auth && run) { p.stepT = (p.stepT || 0) - dt; if (p.stepT < 0) { p.stepT = .3; noise(p, 6 * Math.max(1, s.noise)); } }
@@ -77,16 +77,16 @@ function act(p, dt) {
   // reload
   if (g.rl > 0) { g.rl -= dt; if (g.rl <= 0) { g.am = s.mag; if (p === me) sfx('rack'); } }
   // trigger
-  const mode = s.modes[g.mode % s.modes.length], press = i.fire && !p.was; p.was = i.fire; if (press) p.trig = s.resp; else if (i.fire || p.que) p.trig -= dt; if (press && mode !== 'auto') p.que = mode === 'burst' ? 3 : 1;
+  const mode = s.modes[g.mode % s.modes.length], press = i.fire && !p.was; p.was = i.fire; if (press) p.trig = s.resp + (g.warm > 0 ? 0 : s.spin); else if (i.fire || p.que) p.trig -= dt; if (press && mode !== 'auto') p.que = mode === 'burst' ? 3 : 1;
   if (S.wait > 0 || S.over) return; const want = mode === 'auto' ? i.fire : p.que > 0;
   if (want && p.trig <= 0 && g.cd <= 0 && !(g.rl > 0) && !(p.sw > 0) && !run) { if (g.am <= 0) { p.que = 0; if (press || p.bot) sfxFor(p, 'dry'); reload(p); } else { let n = 0; while (g.cd <= 0 && n++ < 3 && g.am > 0) { shoot(p, g); g.cd = Math.max(g.cd, -dt) + 1 / s.rof; if (mode !== 'auto') { p.que--; if (p.que <= 0) break; } } } }
 }
 const sfxFor = (p, k) => { if (p === me) sfx(k); else hear(k, p.x, p.z, .5); };
 function reload(p) { const g = gunOf(p); if (g.rl > 0 || g.am >= g.s.mag || !inPlay(p)) return; g.rl = g.s.rel; p.que = 0; sfxFor(p, 'reload'); }
 function swap(p) { if (!inPlay(p)) return; gunOf(p).rl = 0; p.slot = 1 - p.slot; p.sw = .34; p.que = 0; sfxFor(p, 'swap'); }
-function spreadOf(p) { const s = gunOf(p).s, i = p.inp; return s.acc * (i.ads ? .44 * s.adsAcc : s.hip) * (1 + (p.sp || 0) / 4.2 * .75 * s.shake) * (i.cr ? s.bipod ? .5 : .78 : 1) * (1 + p.heat * .75); }
+function spreadOf(p) { const s = gunOf(p).s, i = p.inp; return s.acc * (i.ads ? .44 * s.adsAcc : s.hip) * (1 + (p.sp || 0) / 4.2 * .75 * s.shake * s.sway) * (i.cr ? s.bipod ? .5 : .78 : 1) * (1 + p.heat * .75); }
 function shoot(p, g) {
-  const s = g.s, a = p.a + (s.pel > 1 ? 0 : gauss() * spreadOf(p) * .0175), c = Math.cos(p.a), d = Math.sin(p.a), x = p.x + c * .3 - d * .1, z = p.z + d * .3 + c * .1; g.am--; p.heat = Math.min(1.6, p.heat + .13); if (p === me && p.slot === 0) UI.spent(1); const sd = rnd() * 1e6 | 0, D = [p.id, Math.round(x * 20), Math.round(z * 20), Math.round(a * 1000), Math.round(s.v * 10), Math.round(s.range * 10), s.pel, sd, p.inp.cr ? 1 : 0];
+  const s = g.s, a = p.a + (s.pel > 1 ? 0 : gauss() * spreadOf(p) * .0175), c = Math.cos(p.a), d = Math.sin(p.a), x = p.x + c * .3 - d * .1, z = p.z + d * .3 + c * .1; g.am--; g.warm = 1.4; p.heat = Math.min(1.6, p.heat + .13); if (p === me && p.slot === 0) UI.spent(1); const sd = rnd() * 1e6 | 0, D = [p.id, Math.round(x * 20), Math.round(z * 20), Math.round(a * 1000), Math.round(s.v * 10), Math.round(s.range * 10), s.pel, sd, p.inp.cr ? 1 : 0];
   if (S.role === 'guest') { fireFx(p, x, z, a, s.v, s.range, s.pel, sd, D[8]); Net.cmd('s', D.slice(1)); } else ev('s', ...D);
 }
 // throwables. dist is how far away the aim point is
