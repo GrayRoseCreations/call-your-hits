@@ -73,7 +73,7 @@ const ITEMS = [
 const ITEM = Object.fromEntries(ITEMS.map((x) => [x.k, x])), CARRY = 4;
 
 const CLASS = {
-  rifle: { n: 'Rifle', cap: 'mid' }, smg: { n: 'SMG', cap: 'low' }, shotgun: { n: 'Shotgun', cap: 'mid' }, lmg: { n: 'Support', cap: 'mid', sway: 2.1 }, dmr: { n: 'Marksman', cap: 'dmr' }, sniper: { n: 'Sniper', cap: 'snp', v: 1.5, med: 5 }, pistol: { n: 'Pistol', cap: 'low' },
+  rifle: { n: 'Rifle', cap: 'mid' }, smg: { n: 'SMG', cap: 'low' }, shotgun: { n: 'Shotgun', cap: 'mid' }, lmg: { n: 'Support', cap: 'mid', sway: 2.1 }, dmr: { n: 'Marksman', cap: 'dmr' }, sniper: { n: 'Sniper', cap: 'snp', v: 1.5, med: 5, wide: 1.5 }, pistol: { n: 'Pistol', cap: 'low' },
 };
 // acc is spread in degrees, range in metres, rof in shots a second
 const Gun = (id, n, cls, pw, price, fps, rof, acc, range, mag, rel, move, modes, m, d) => ({ id, n, cls, pw, price, fps, rof, acc, range, mag, rel, move, modes, m, d });
