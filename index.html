@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Call Your Hits</title>
+<meta name="claude:search" content="A top-down airsoft game with 3D lighting. Build your gun on a workbench over a blueprint: motors, gears, springs, inner barrels, hop-ups, mags, sights, lights, lasers and launchers. Then play solo against bots of ten levels, or online with friends, as a free for all or in teams, on six fields such as indoor CQB, woodland, speedball and a night fort. One BB and you are out. Works with keyboard and mouse or touch.">
+<meta name="description" content="A free top-down airsoft game. Build your gun on the workbench, then play solo or online on six fields. One BB and you are out.">
+<meta name="theme-color" content="#12397f">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css"></head><body>
+<canvas id="c" aria-label="Game view"></canvas><canvas id="over" aria-hidden="true" hidden></canvas>
+
+<section id="menu">
+  <h1>Call Your Hits</h1>
+  <nav><button class="big" id="playB">Start a match</button><button class="big" id="shopB">Workshop</button></nav>
+  <p id="cash"></p>
+  <div class="small"><button id="howB">How to play</button><button id="setB">Settings</button><a href="https://grayrosecreations.github.io/game-hub/" id="hubA">Game Hub</a></div>
+</section>
+
+<section id="shop" hidden>
+  <aside>
+    <div class="tog"><button id="cp" aria-label="Previous kind of part">&#9666;</button><button id="cn" aria-label="Show all kinds of parts"></button><button id="cx" aria-label="Next kind of part">&#9656;</button></div>
+    <div id="cats" hidden></div><p id="tip"></p><div id="list"></div>
+    <footer><b id="cash2"></b><button id="backB">Done</button></footer>
+  </aside>
+  <div id="card"><div class="two" id="slotT"><button data-s="0">Primary</button><button data-s="1">Sidearm</button></div><h2 id="gname"></h2><div id="bars"></div><p id="gnote"></p></div>
+</section>
+
+<section class="sheet" id="setup" hidden></section>
+<section class="sheet" id="results" hidden></section>
+<section class="sheet narrow" id="modal" hidden></section>
+
+<div id="hud" hidden>
+  <div id="score"></div><div id="feed" aria-live="polite"></div><button id="pauseB" aria-label="Pause">II</button>
+  <div id="gunH"><div><b id="ammo"></b><span id="mode"></span></div><small id="bbH"></small></div>
+  <div id="itemH"></div><div id="mid"></div>
+  <div id="touch" hidden><i id="ls"><b></b></i><i id="rs"><b></b></i><div id="tb"><button data-k="reload">Reload</button><button data-k="crouch">Crouch</button><button data-k="swap">Swap</button><button data-k="ads">Aim</button><button data-k="throw" class="th">Throw</button><button data-k="gl" class="gl">40mm</button><button data-k="light" class="li">Light</button></div></div>
+</div>
+<div id="turn" hidden>Turn your device sideways for a wider view</div>
+<div id="load" hidden><b>Walking to the field</b><i></i></div>
+<div id="toast" role="status"></div>
+<script async src="https://grayrosecreations.github.io/game-hub/track.js"></script>
+<script src="js/gl.js"></script><script src="js/data.js"></script><script src="js/models.js"></script><script src="js/audio.js"></script><script src="js/bench.js"></script><script src="js/maps.js"></script><script src="js/sim.js"></script><script src="js/online.js"></script><script src="js/net.js"></script><script src="js/draw.js"></script><script src="js/ui.js"></script>
+</body></html>
